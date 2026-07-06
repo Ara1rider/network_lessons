@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Старт курса и мышление сетевого инженера</title>
+<style>
+:root{
+  --bg: #12181B; --panel: #182126; --panel-2: #1E2A30; --line: #2C3A40;
+  --led-green: #3ED598; --led-amber: #E8A33D;
+  --text: #DCE6E8; --text-dim: #8FA3A8;
+  --mono-dark-bg: #0E1416; --mono-light-bg: #EDEFEA; --mono-light-fg: #1C2426;
+  --accent: #3ED598;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:0 0 40px 0;}
+.rack{max-width:760px;margin:0 auto;padding:22px 16px 0 16px;}
+.header{background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-radius:10px;padding:20px 20px 16px 20px;
+  margin-bottom:16px;position:relative;overflow:hidden;}
+.header::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--led-green) 0 18px,transparent 18px 24px);opacity:.55;}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+h1{font-size:22px;margin:0 0 4px 0;font-weight:700;color:#F2F6F5;letter-spacing:-0.01em;}
+.subtitle{color:var(--text-dim);font-size:13.5px;}
+.ports{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap;}
+.port{width:12px;height:12px;border-radius:2px;background:#243035;border:1px solid var(--line);position:relative;}
+.port.on{background:var(--led-green);box-shadow:0 0 6px rgba(62,213,152,.6);}
+.port.amber{background:var(--led-amber);box-shadow:0 0 6px rgba(232,163,61,.5);}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--text-dim);
+  background:var(--panel);border:1px solid var(--line);border-radius:7px;cursor:pointer;
+  white-space:nowrap;user-select:none;}
+.tab.active{color:#0E1416;background:var(--accent);border-color:var(--accent);}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:18px 18px 20px 18px;animation:fade .25s ease;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+h2{font-size:15px;color:var(--accent);margin:0 0 10px 0;font-weight:700;display:flex;align-items:center;gap:8px;}
+h2 .idx{font-family:'SF Mono',monospace;font-size:11px;color:var(--text-dim);
+  border:1px solid var(--line);border-radius:4px;padding:2px 6px;}
+h3{font-size:13px;color:#F2F6F5;margin:16px 0 8px 0;}
+p{font-size:13.5px;line-height:1.55;color:var(--text);margin:0 0 10px 0;}
+ul{margin:0 0 12px 0;padding-left:18px;}
+li{font-size:13.5px;line-height:1.55;margin-bottom:6px;}
+b{color:#F2F6F5;}
+table{width:100%;border-collapse:collapse;margin:10px 0 16px 0;font-size:12.8px;}
+th{background:var(--panel-2);color:var(--accent);text-align:left;padding:8px 10px;
+  border:1px solid var(--line);font-size:12px;}
+td{padding:8px 10px;border:1px solid var(--line);color:var(--text);vertical-align:top;}
+tr:nth-child(even) td{background:rgba(255,255,255,0.02);}
+.code{font-family:'SF Mono','Consolas',monospace;font-size:12.3px;line-height:1.6;
+  border-radius:8px;padding:12px 14px;margin:8px 0 14px 0;white-space:pre-wrap;
+  word-break:break-word;overflow-x:auto;}
+.code.dark{background:var(--mono-dark-bg);color:#B9F5D8;border:1px solid #24312F;}
+.code.light{background:var(--mono-light-bg);color:var(--mono-light-fg);border:1px solid #D8DAD1;}
+.code-label{font-size:11px;color:var(--text-dim);margin-bottom:4px;}
+.callout{border-left:3px solid var(--led-amber);background:rgba(232,163,61,.08);
+  padding:10px 12px;border-radius:6px;font-size:13px;margin:10px 0 14px 0;color:var(--text);}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;padding:3px 8px;border-radius:5px;margin-right:6px;}
+.badge.own{background:rgba(62,213,152,.15);color:var(--led-green);}
+.badge.other{background:rgba(232,163,61,.15);color:var(--led-amber);}
+.flow-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.flow-num{flex:0 0 22px;height:22px;border-radius:50%;background:var(--panel-2);
+  border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;}
+.flow-text{font-size:13.3px;line-height:1.5;padding-top:1px;}
+.check-item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;
+  border-bottom:1px dashed var(--line);font-size:13.3px;}
+.check-item:last-child{border-bottom:none;}
+.check-box{flex:0 0 16px;height:16px;border:1.5px solid var(--accent);border-radius:4px;margin-top:1px;}
+footer{text-align:center;font-size:11.5px;color:var(--text-dim);margin-top:18px;}
+</style>
+</head>
+<body>
+<div class="rack">
+  <div class="header">
+    <div class="eyebrow">CCNA 200-301 · Junior Network Engineer · Урок 1</div>
+    <h1>Старт курса и мышление сетевого инженера</h1>
+    <div class="subtitle">Роли устройств, switch vs router, инженерный подход к диагностике</div>
+    <div class="ports" id="ports"></div>
+  </div>
+  <div class="tabs" id="tabs">
+<div class="tab active" data-tab="intro">Сеть и роли</div>
+<div class="tab" data-tab="terms">Термины и подход</div>
+<div class="tab" data-tab="lab">Лаба и команды</div>
+<div class="tab" data-tab="mistakes">Ошибки и глоссарий</div>
+<div class="tab" data-tab="check">Чек-лист и ДЗ</div>
+  </div>
+<div class="panel active" id="panel-intro">
+
+<h2><span class="idx">01</span>Что такое сеть</h2>
+<p>Сеть — система обмена данными между устройствами. Типовой офис: router/firewall на границе
+с интернетом, switch внутри для подключения пользователей, сами PC, принтеры, камеры, Wi-Fi AP.</p>
+<table>
+  <tr><th>Устройство</th><th>Роль в сети</th></tr>
+  <tr><td>Router / Firewall</td><td>Граница сети, выход в интернет, фильтрация трафика</td></tr>
+  <tr><td>Switch</td><td>Коммутация внутри одной LAN по MAC-адресам</td></tr>
+  <tr><td>Wi-Fi AP</td><td>Беспроводной доступ клиентов в ту же LAN</td></tr>
+  <tr><td>PC / принтер / камера</td><td>Конечные устройства (endpoints)</td></tr>
+</table>
+
+<h2><span class="idx">02</span>Switch vs Router</h2>
+<p>Switch работает <b>внутри</b> одной локальной сети по MAC-адресам. Router работает
+<b>между разными</b> IP-сетями, смотрит в routing table и выбирает next-hop.</p>
+<table>
+  <tr><th>Параметр</th><th>Switch</th><th>Router</th></tr>
+  <tr><td>Работает с</td><td>Frame / MAC</td><td>Packet / IP</td></tr>
+  <tr><td>Уровень OSI</td><td>L2</td><td>L3</td></tr>
+  <tr><td>Соединяет</td><td>Устройства внутри одной сети</td><td>Разные IP-сети</td></tr>
+  <tr><td>Решение</td><td>По MAC-таблице</td><td>По таблице маршрутизации</td></tr>
+</table>
+<div class="callout">Частая ошибка: думать, что gateway нужен внутри одной подсети. Gateway
+нужен только тогда, когда получатель находится в другой IP-сети.</div>
+
+</div>
+<div class="panel" id="panel-terms">
+
+<h2><span class="idx">03</span>Ключевые термины</h2>
+<table>
+  <tr><th>Термин</th><th>Значение</th></tr>
+  <tr><td>LAN</td><td>Локальная сеть</td></tr>
+  <tr><td>WAN</td><td>Сеть, соединяющая LAN на больших расстояниях</td></tr>
+  <tr><td>Switch</td><td>L2, коммутация по MAC</td></tr>
+  <tr><td>Router</td><td>L3, маршрутизация между IP-сетями</td></tr>
+  <tr><td>MAC</td><td>Физический адрес, используется внутри LAN</td></tr>
+  <tr><td>IP</td><td>Логический адрес для маршрутизации</td></tr>
+  <tr><td>Default gateway</td><td>Router, на который отправляется трафик за пределы subnet</td></tr>
+  <tr><td>Ping</td><td>Проверка доступности узла через ICMP</td></tr>
+</table>
+
+<h2><span class="idx">04</span>Подход: снизу вверх</h2>
+<div class="flow-step"><div class="flow-num">1</div><div class="flow-text">Сформулируй проблему.</div></div>
+<div class="flow-step"><div class="flow-num">2</div><div class="flow-text">Нарисуй минимальную топологию.</div></div>
+<div class="flow-step"><div class="flow-num">3</div><div class="flow-text">Покажи нормальное состояние.</div></div>
+<div class="flow-step"><div class="flow-num">4</div><div class="flow-text">Сломай один параметр.</div></div>
+<div class="flow-step"><div class="flow-num">5</div><div class="flow-text">Проверь и исправь.</div></div>
+
+</div>
+<div class="panel" id="panel-lab">
+
+<h2><span class="idx">05</span>Практическая лабораторная</h2>
+<ul>
+  <li>Собери топологию: PC1 — SW1 — PC2.</li>
+  <li>PC1: 192.168.1.10/24, PC2: 192.168.1.20/24. Проверь ping.</li>
+  <li>Смени адрес PC2 на 192.168.2.20/24.</li>
+  <li>Объясни, почему теперь нужен router.</li>
+</ul>
+
+<h2><span class="idx">06</span>Команды проверки</h2>
+<table>
+  <tr><th>Задача</th><th>Cisco IOS</th><th>Huawei VRP</th></tr>
+  <tr><td>Конфигурация</td><td>show running-config</td><td>display current-configuration</td></tr>
+  <tr><td>Интерфейсы кратко</td><td>show ip interface brief</td><td>display ip interface brief</td></tr>
+  <tr><td>Маршруты</td><td>show ip route</td><td>display ip routing-table</td></tr>
+  <tr><td>Доступность</td><td>ping &lt;IP&gt;</td><td>ping &lt;IP&gt;</td></tr>
+  <tr><td>Путь пакета</td><td>traceroute &lt;IP&gt;</td><td>tracert &lt;IP&gt;</td></tr>
+</table>
+
+</div>
+<div class="panel" id="panel-mistakes">
+
+<h2><span class="idx">07</span>Частые ошибки новичков</h2>
+<table>
+  <tr><th>Ошибка</th><th>Почему неверно</th></tr>
+  <tr><td>Путает switch и router</td><td>Разные уровни OSI и разная задача</td></tr>
+  <tr><td>Gateway нужен всегда</td><td>Нужен только для трафика в другую subnet</td></tr>
+  <tr><td>Ждёт связи через один switch между разными IP-сетями</td><td>Switch работает на L2, нужен router</td></tr>
+</table>
+
+<h2><span class="idx">08</span>Глоссарий</h2>
+<table>
+  <tr><th>Термин</th><th>Значение</th></tr>
+  <tr><td>Next-hop</td><td>Следующее устройство на пути пакета</td></tr>
+  <tr><td>Endpoint</td><td>Конечное устройство сети</td></tr>
+  <tr><td>Routing table</td><td>Таблица маршрутов router</td></tr>
+</table>
+
+</div>
+<div class="panel" id="panel-check">
+
+<h2><span class="idx">09</span>Чек-лист перед сдачей темы</h2>
+<div class="check-item"><div class="check-box"></div>Могу объяснить разницу switch/router по задаче и уровню OSI.</div>
+<div class="check-item"><div class="check-box"></div>Понимаю, что gateway нужен только для другой subnet.</div>
+<div class="check-item"><div class="check-box"></div>Понимаю, что один L2-switch не соединит разные IP-сегменты.</div>
+<div class="check-item"><div class="check-box"></div>Умею проверить конфигурацию, интерфейсы, маршруты.</div>
+<div class="check-item"><div class="check-box"></div>Знаю порядок диагностики: физика → L2 → L3 → сервисы.</div>
+
+<h2 style="margin-top:18px"><span class="idx">10</span>Домашнее задание</h2>
+<ul>
+  <li>Перечитать CompTIA Network+ гл.1 (стр. 1-50), CCNA Vol.1 гл.1 (стр. 12-30).</li>
+  <li>Пересобрать лабораторную самостоятельно, без подсказок.</li>
+  <li>Выписать 5 команд проверки и написать, что каждая доказывает.</li>
+  <li>Одним абзацем описать packet flow между PC1 и PC2 в разных subnet.</li>
+</ul>
+
+</div>
+
+  <footer>CCNA 200-301 · Junior Network Engineer · Урок 1</footer>
+</div>
+<script>
+const portsEl = document.getElementById('ports');
+for(let i=0;i<24;i++){
+  const p = document.createElement('div');
+  p.className = 'port';
+  if(Math.random() < 0.4) p.className += ' on';
+  else if(Math.random() < 0.15) p.className += ' amber';
+  portsEl.appendChild(p);
+}
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
