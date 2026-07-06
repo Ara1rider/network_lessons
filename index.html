@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CCNA 200-301 · Junior Network Engineer</title>
+<style>
+:root{
+  --bg: #12181B; --panel: #182126; --panel-2: #1E2A30; --line: #2C3A40;
+  --led-green: #3ED598; --led-amber: #E8A33D;
+  --text: #DCE6E8; --text-dim: #8FA3A8;
+  --mono-dark-bg: #0E1416; --mono-light-bg: #EDEFEA; --mono-light-fg: #1C2426;
+  --accent: #3ED598;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:0 0 40px 0;}
+.rack{max-width:760px;margin:0 auto;padding:22px 16px 0 16px;}
+.header{background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-radius:10px;padding:20px 20px 16px 20px;
+  margin-bottom:16px;position:relative;overflow:hidden;}
+.header::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--led-green) 0 18px,transparent 18px 24px);opacity:.55;}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+h1{font-size:22px;margin:0 0 4px 0;font-weight:700;color:#F2F6F5;letter-spacing:-0.01em;}
+.subtitle{color:var(--text-dim);font-size:13.5px;}
+.ports{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap;}
+.port{width:12px;height:12px;border-radius:2px;background:#243035;border:1px solid var(--line);position:relative;}
+.port.on{background:var(--led-green);box-shadow:0 0 6px rgba(62,213,152,.6);}
+.port.amber{background:var(--led-amber);box-shadow:0 0 6px rgba(232,163,61,.5);}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--text-dim);
+  background:var(--panel);border:1px solid var(--line);border-radius:7px;cursor:pointer;
+  white-space:nowrap;user-select:none;}
+.tab.active{color:#0E1416;background:var(--accent);border-color:var(--accent);}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:18px 18px 20px 18px;animation:fade .25s ease;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+h2{font-size:15px;color:var(--accent);margin:0 0 10px 0;font-weight:700;display:flex;align-items:center;gap:8px;}
+h2 .idx{font-family:'SF Mono',monospace;font-size:11px;color:var(--text-dim);
+  border:1px solid var(--line);border-radius:4px;padding:2px 6px;}
+h3{font-size:13px;color:#F2F6F5;margin:16px 0 8px 0;}
+p{font-size:13.5px;line-height:1.55;color:var(--text);margin:0 0 10px 0;}
+ul{margin:0 0 12px 0;padding-left:18px;}
+li{font-size:13.5px;line-height:1.55;margin-bottom:6px;}
+b{color:#F2F6F5;}
+table{width:100%;border-collapse:collapse;margin:10px 0 16px 0;font-size:12.8px;}
+th{background:var(--panel-2);color:var(--accent);text-align:left;padding:8px 10px;
+  border:1px solid var(--line);font-size:12px;}
+td{padding:8px 10px;border:1px solid var(--line);color:var(--text);vertical-align:top;}
+tr:nth-child(even) td{background:rgba(255,255,255,0.02);}
+.code{font-family:'SF Mono','Consolas',monospace;font-size:12.3px;line-height:1.6;
+  border-radius:8px;padding:12px 14px;margin:8px 0 14px 0;white-space:pre-wrap;
+  word-break:break-word;overflow-x:auto;}
+.code.dark{background:var(--mono-dark-bg);color:#B9F5D8;border:1px solid #24312F;}
+.code.light{background:var(--mono-light-bg);color:var(--mono-light-fg);border:1px solid #D8DAD1;}
+.code-label{font-size:11px;color:var(--text-dim);margin-bottom:4px;}
+.callout{border-left:3px solid var(--led-amber);background:rgba(232,163,61,.08);
+  padding:10px 12px;border-radius:6px;font-size:13px;margin:10px 0 14px 0;color:var(--text);}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;padding:3px 8px;border-radius:5px;margin-right:6px;}
+.badge.own{background:rgba(62,213,152,.15);color:var(--led-green);}
+.badge.other{background:rgba(232,163,61,.15);color:var(--led-amber);}
+.flow-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.flow-num{flex:0 0 22px;height:22px;border-radius:50%;background:var(--panel-2);
+  border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;}
+.flow-text{font-size:13.3px;line-height:1.5;padding-top:1px;}
+.check-item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;
+  border-bottom:1px dashed var(--line);font-size:13.3px;}
+.check-item:last-child{border-bottom:none;}
+.check-box{flex:0 0 16px;height:16px;border:1.5px solid var(--accent);border-radius:4px;margin-top:1px;}
+footer{text-align:center;font-size:11.5px;color:var(--text-dim);margin-top:18px;}
+
+.grid{display:flex;flex-direction:column;gap:10px;}
+.lesson-card{display:block;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:16px 18px;text-decoration:none;transition:border-color .15s;}
+.lesson-card:hover{border-color:var(--accent);}
+.lesson-num{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:4px;}
+.lesson-title{font-size:15px;color:#F2F6F5;font-weight:700;margin-bottom:4px;}
+.lesson-desc{font-size:12.5px;color:var(--text-dim);}
+</style>
+</head>
+<body>
+<div class="rack">
+  <div class="header">
+    <div class="eyebrow">CCNA 200-301 · Месяц 1</div>
+    <h1>Junior Network Engineer</h1>
+    <div class="subtitle">Оглавление курса — выбери урок</div>
+    <div class="ports" id="ports"></div>
+  </div>
+  <div class="grid">
+    <a class="lesson-card" href="lesson1/">
+      <div class="lesson-num">Урок 1</div>
+      <div class="lesson-title">Старт курса и мышление сетевого инженера</div>
+      <div class="lesson-desc">Роли устройств, switch vs router, инженерный подход к диагностике</div>
+    </a>
+    <a class="lesson-card" href="lesson2/">
+      <div class="lesson-num">Урок 2</div>
+      <div class="lesson-title">OSI, TCP/IP и Encapsulation</div>
+      <div class="lesson-desc">7 уровней OSI, PDU, путь данных от приложения до кабеля</div>
+    </a>
+    <a class="lesson-card" href="lesson3/">
+      <div class="lesson-num">Урок 3</div>
+      <div class="lesson-title">Physical Layer: медь, RJ-45, speed/duplex</div>
+      <div class="lesson-desc">Link, кабель, speed/duplex, CRC, troubleshooting</div>
+    </a>
+    <a class="lesson-card" href="lesson4/">
+      <div class="lesson-num">Урок 4</div>
+      <div class="lesson-title">Physical Layer: оптика, SFP, SM/MM, TX/RX</div>
+      <div class="lesson-desc">SFP, TX/RX, SM/MM, optical power, troubleshooting</div>
+    </a>
+    <a class="lesson-card" href="lesson5/">
+      <div class="lesson-num">Урок 5</div>
+      <div class="lesson-title">Ethernet, MAC-таблица и switching logic</div>
+      <div class="lesson-desc">MAC-таблица, ARP, логика доставки пакета</div>
+    </a>
+  </div>
+  <footer>CCNA 200-301 · Junior Network Engineer</footer>
+</div>
+<script>
+const portsEl = document.getElementById('ports');
+for(let i=0;i<24;i++){
+  const p = document.createElement('div');
+  p.className = 'port';
+  if(Math.random() < 0.4) p.className += ' on';
+  else if(Math.random() < 0.15) p.className += ' amber';
+  portsEl.appendChild(p);
+}
+</script>
+</body>
+</html>

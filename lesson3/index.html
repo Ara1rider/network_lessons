@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physical Layer: медь, RJ-45, speed/duplex</title>
+<style>
+:root{
+  --bg: #12181B; --panel: #182126; --panel-2: #1E2A30; --line: #2C3A40;
+  --led-green: #3ED598; --led-amber: #E8A33D;
+  --text: #DCE6E8; --text-dim: #8FA3A8;
+  --mono-dark-bg: #0E1416; --mono-light-bg: #EDEFEA; --mono-light-fg: #1C2426;
+  --accent: #3ED598;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:0 0 40px 0;}
+.rack{max-width:760px;margin:0 auto;padding:22px 16px 0 16px;}
+.header{background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-radius:10px;padding:20px 20px 16px 20px;
+  margin-bottom:16px;position:relative;overflow:hidden;}
+.header::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--led-green) 0 18px,transparent 18px 24px);opacity:.55;}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+h1{font-size:22px;margin:0 0 4px 0;font-weight:700;color:#F2F6F5;letter-spacing:-0.01em;}
+.subtitle{color:var(--text-dim);font-size:13.5px;}
+.ports{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap;}
+.port{width:12px;height:12px;border-radius:2px;background:#243035;border:1px solid var(--line);position:relative;}
+.port.on{background:var(--led-green);box-shadow:0 0 6px rgba(62,213,152,.6);}
+.port.amber{background:var(--led-amber);box-shadow:0 0 6px rgba(232,163,61,.5);}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--text-dim);
+  background:var(--panel);border:1px solid var(--line);border-radius:7px;cursor:pointer;
+  white-space:nowrap;user-select:none;}
+.tab.active{color:#0E1416;background:var(--accent);border-color:var(--accent);}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:18px 18px 20px 18px;animation:fade .25s ease;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+h2{font-size:15px;color:var(--accent);margin:0 0 10px 0;font-weight:700;display:flex;align-items:center;gap:8px;}
+h2 .idx{font-family:'SF Mono',monospace;font-size:11px;color:var(--text-dim);
+  border:1px solid var(--line);border-radius:4px;padding:2px 6px;}
+h3{font-size:13px;color:#F2F6F5;margin:16px 0 8px 0;}
+p{font-size:13.5px;line-height:1.55;color:var(--text);margin:0 0 10px 0;}
+ul{margin:0 0 12px 0;padding-left:18px;}
+li{font-size:13.5px;line-height:1.55;margin-bottom:6px;}
+b{color:#F2F6F5;}
+table{width:100%;border-collapse:collapse;margin:10px 0 16px 0;font-size:12.8px;}
+th{background:var(--panel-2);color:var(--accent);text-align:left;padding:8px 10px;
+  border:1px solid var(--line);font-size:12px;}
+td{padding:8px 10px;border:1px solid var(--line);color:var(--text);vertical-align:top;}
+tr:nth-child(even) td{background:rgba(255,255,255,0.02);}
+.code{font-family:'SF Mono','Consolas',monospace;font-size:12.3px;line-height:1.6;
+  border-radius:8px;padding:12px 14px;margin:8px 0 14px 0;white-space:pre-wrap;
+  word-break:break-word;overflow-x:auto;}
+.code.dark{background:var(--mono-dark-bg);color:#B9F5D8;border:1px solid #24312F;}
+.code.light{background:var(--mono-light-bg);color:var(--mono-light-fg);border:1px solid #D8DAD1;}
+.code-label{font-size:11px;color:var(--text-dim);margin-bottom:4px;}
+.callout{border-left:3px solid var(--led-amber);background:rgba(232,163,61,.08);
+  padding:10px 12px;border-radius:6px;font-size:13px;margin:10px 0 14px 0;color:var(--text);}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;padding:3px 8px;border-radius:5px;margin-right:6px;}
+.badge.own{background:rgba(62,213,152,.15);color:var(--led-green);}
+.badge.other{background:rgba(232,163,61,.15);color:var(--led-amber);}
+.flow-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.flow-num{flex:0 0 22px;height:22px;border-radius:50%;background:var(--panel-2);
+  border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;}
+.flow-text{font-size:13.3px;line-height:1.5;padding-top:1px;}
+.check-item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;
+  border-bottom:1px dashed var(--line);font-size:13.3px;}
+.check-item:last-child{border-bottom:none;}
+.check-box{flex:0 0 16px;height:16px;border:1.5px solid var(--accent);border-radius:4px;margin-top:1px;}
+footer{text-align:center;font-size:11.5px;color:var(--text-dim);margin-top:18px;}
+</style>
+</head>
+<body>
+<div class="rack">
+  <div class="header">
+    <div class="eyebrow">CCNA 200-301 · Junior Network Engineer · Урок 3</div>
+    <h1>Physical Layer: медь, RJ-45, speed/duplex</h1>
+    <div class="subtitle">Link, кабель, speed/duplex, CRC, troubleshooting</div>
+    <div class="ports" id="ports"></div>
+    <a href="lesson3.pdf" download style="display:inline-block;margin-top:12px;padding:7px 16px;background:var(--accent);color:#0E1416;border-radius:6px;font-size:12px;font-weight:700;text-decoration:none;">Скачать PDF</a>
+  </div>
+  <div class="tabs" id="tabs">
+<div class="tab active" data-tab="basics">Медь и линк</div>
+<div class="tab" data-tab="duplex">Speed/duplex, CRC</div>
+<div class="tab" data-tab="check">Проверка и команды</div>
+<div class="tab" data-tab="ts">Лаба и troubleshooting</div>
+<div class="tab" data-tab="wrap">Ошибки, глоссарий, ДЗ</div>
+  </div>
+<div class="panel active" id="panel-basics">
+
+<h2><span class="idx">01</span>Главное правило Layer 1</h2>
+<p>Если проблема на физике — VLAN, IP, OSPF, BGP не помогут, пока нет нормального линка.
+Troubleshooting всегда начинается снизу, с L1.</p>
+
+<h2><span class="idx">02</span>Link — физическое соединение</h2>
+<table>
+  <tr><th>Статус</th><th>Значение</th></tr>
+  <tr><td>connected / link up</td><td>Порт видит физическое подключение</td></tr>
+  <tr><td>notconnect / link down</td><td>Нет соединения: кабель, устройство, порт/panel</td></tr>
+  <tr><td>disabled</td><td>Порт выключен командой shutdown</td></tr>
+</table>
+<div class="callout">Link up не значит «всё идеально». Порт может быть connected и при этом
+иметь ошибки.</div>
+
+<h2><span class="idx">03</span>Кабель и разъём</h2>
+<p><b>UTP</b> — неэкранированная витая пара, офисный стандарт. <b>STP</b> — экранированная,
+лучше держит помехи, но дороже. <b>RJ-45</b> — коннектор Ethernet, 8 pins. <b>Patch cord</b> —
+готовый кабель; <b>patch panel</b> — панель в стойке.</p>
+
+</div>
+<div class="panel" id="panel-duplex">
+
+<h2><span class="idx">04</span>Speed и duplex</h2>
+<p><b>Speed</b> — скорость порта (100M/1G/10G). <b>Half-duplex</b> — нельзя одновременно
+передавать и принимать; <b>full-duplex</b> — можно. <b>Autonegotiation</b> — устройства сами
+договариваются о speed/duplex.</p>
+<div class="callout">Duplex mismatch: одна сторона full, другая half-duplex. Симптомы: link
+есть, но сеть тормозит, растут CRC-ошибки и collisions. Причина — одна сторона auto, другая
+hard-coded.</div>
+
+<h2><span class="idx">05</span>CRC — ошибка проверки кадра</h2>
+<p>CRC указывает на проблему физики: кабель, коннектор, помехи, duplex mismatch. Растут
+CRC/FCS — сначала физика, а не VLAN/IP.</p>
+
+</div>
+<div class="panel" id="panel-check">
+
+<h2><span class="idx">06</span>Примеры вывода</h2>
+<div class="code-label">show interfaces status:</div>
+<div class="code dark">Port    Name  Status      Vlan  Duplex  Speed    Type
+Gi0/1   PC-1  connected   10    a-full  a-1000   10/100/1000BaseTX
+Gi0/2         notconnect  1     auto    auto     10/100/1000BaseTX
+Gi0/3         disabled    1     auto    auto     10/100/1000BaseTX</div>
+
+<div class="code-label">show interfaces counters errors:</div>
+<div class="code dark">Port    Align-Err  FCS-Err  Xmit-Err  Rcv-Err  UnderSize  OutDiscards
+Gi0/1   0          0        0         0        0          0
+Gi0/2   0          25       0         25       0          0
+Gi0/3   0          0        0         0        0          0</div>
+<p>Порт Gi0/2 — 25 FCS-ошибок: проверить кабель, коннектор, duplex.</p>
+
+<h2><span class="idx">07</span>Cisco vs Huawei</h2>
+<table>
+  <tr><th>Задача</th><th>Cisco IOS</th><th>Huawei VRP</th></tr>
+  <tr><td>Статус портов</td><td>show interfaces status</td><td>display interface brief</td></tr>
+  <tr><td>Ошибки на интерфейсах</td><td>show interfaces counters errors</td><td>display interface (счётчики)</td></tr>
+  <tr><td>Конфигурация</td><td>show running-config interface</td><td>display current-configuration interface</td></tr>
+</table>
+
+</div>
+<div class="panel" id="panel-ts">
+
+<h2><span class="idx">08</span>Практическая лабораторная</h2>
+<ul>
+  <li>Показать физический кабель (patch cord, RJ-45).</li>
+  <li>Отключить/подключить link, посмотреть interface status.</li>
+  <li>Настроить duplex mismatch и увидеть рост ошибок.</li>
+  <li>Составить свой L1-checklist для медного линка.</li>
+</ul>
+
+<h2><span class="idx">09</span>Troubleshooting: примеры</h2>
+<p><b>Пример 1 — shutdown.</b> Status = disabled.</p>
+<div class="code light">show running-config interface Gi1/0/1
+conf t
+interface Gi1/0/1
+no shutdown</div>
+<p><b>Пример 2 — link up, растут ошибки.</b> FCS-Err 350 — кадры повреждаются: проверить
+кабель, коннекторы, patch cord, duplex на обеих сторонах.</p>
+
+<h2><span class="idx">10</span>Единая логика L1 → L2 → L3</h2>
+<div class="flow-step"><div class="flow-num">1</div><div class="flow-text">Проверить status порта</div></div>
+<div class="flow-step"><div class="flow-num">2</div><div class="flow-text">Проверить shutdown</div></div>
+<div class="flow-step"><div class="flow-num">3</div><div class="flow-text">Проверить speed/duplex</div></div>
+<div class="flow-step"><div class="flow-num">4</div><div class="flow-text">Если SFP — см. Урок 4</div></div>
+<div class="flow-step"><div class="flow-num">5</div><div class="flow-text">Проверить counters/errors</div></div>
+<div class="flow-step"><div class="flow-num">6</div><div class="flow-text">Физически проверить кабель/коннектор</div></div>
+
+</div>
+<div class="panel" id="panel-wrap">
+
+<h2><span class="idx">11</span>Частые ошибки новичков</h2>
+<table>
+  <tr><th>Ошибка</th><th>Почему неверно</th></tr>
+  <tr><td>Ищет VLAN без кабеля</td><td>Без L1 конфигурация L2 бессмысленна</td></tr>
+  <tr><td>Link up = исправно</td><td>Порт может быть connected и с растущими ошибками</td></tr>
+  <tr><td>Не смотрит counters errors</td><td>Там видно FCS/CRC — первый признак проблемы физики</td></tr>
+</table>
+
+<h2 style="margin-top:18px"><span class="idx">12</span>Глоссарий</h2>
+<table>
+  <tr><th>Термин</th><th>Значение</th></tr>
+  <tr><td>Autonegotiation</td><td>Автосогласование speed/duplex</td></tr>
+  <tr><td>CRC / FCS</td><td>Ошибка целостности кадра — признак проблемы L1</td></tr>
+  <tr><td>Duplex mismatch</td><td>Несовпадение duplex на двух сторонах линка</td></tr>
+  <tr><td>Patch panel</td><td>Панель в стойке для кабелей рабочих мест</td></tr>
+</table>
+
+<h2><span class="idx">13</span>Домашнее задание</h2>
+<ul>
+  <li>Перечитать CompTIA Network+ гл.5 (стр. 227-286), CCNA Vol.1 гл.2 (32-56), гл.7 (150-168).</li>
+  <li>Выучить термины: link, speed, duplex, CRC, UTP, STP, RJ-45, autonegotiation.</li>
+  <li>Пересобрать лабораторную без подсказок.</li>
+  <li>Одним абзацем описать диагностику медного линка «с нуля».</li>
+</ul>
+
+</div>
+
+  <footer>CCNA 200-301 · Junior Network Engineer · Урок 3</footer>
+</div>
+<script>
+const portsEl = document.getElementById('ports');
+for(let i=0;i<24;i++){
+  const p = document.createElement('div');
+  p.className = 'port';
+  if(Math.random() < 0.4) p.className += ' on';
+  else if(Math.random() < 0.15) p.className += ' amber';
+  portsEl.appendChild(p);
+}
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

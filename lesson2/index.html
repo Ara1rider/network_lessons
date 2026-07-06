@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSI, TCP/IP и Encapsulation</title>
+<style>
+:root{
+  --bg: #12181B; --panel: #182126; --panel-2: #1E2A30; --line: #2C3A40;
+  --led-green: #3ED598; --led-amber: #E8A33D;
+  --text: #DCE6E8; --text-dim: #8FA3A8;
+  --mono-dark-bg: #0E1416; --mono-light-bg: #EDEFEA; --mono-light-fg: #1C2426;
+  --accent: #3ED598;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding:0 0 40px 0;}
+.rack{max-width:760px;margin:0 auto;padding:22px 16px 0 16px;}
+.header{background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-radius:10px;padding:20px 20px 16px 20px;
+  margin-bottom:16px;position:relative;overflow:hidden;}
+.header::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:repeating-linear-gradient(90deg,var(--led-green) 0 18px,transparent 18px 24px);opacity:.55;}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+h1{font-size:22px;margin:0 0 4px 0;font-weight:700;color:#F2F6F5;letter-spacing:-0.01em;}
+.subtitle{color:var(--text-dim);font-size:13.5px;}
+.ports{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap;}
+.port{width:12px;height:12px;border-radius:2px;background:#243035;border:1px solid var(--line);position:relative;}
+.port.on{background:var(--led-green);box-shadow:0 0 6px rgba(62,213,152,.6);}
+.port.amber{background:var(--led-amber);box-shadow:0 0 6px rgba(232,163,61,.5);}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--text-dim);
+  background:var(--panel);border:1px solid var(--line);border-radius:7px;cursor:pointer;
+  white-space:nowrap;user-select:none;}
+.tab.active{color:#0E1416;background:var(--accent);border-color:var(--accent);}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:18px 18px 20px 18px;animation:fade .25s ease;}
+.panel.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+h2{font-size:15px;color:var(--accent);margin:0 0 10px 0;font-weight:700;display:flex;align-items:center;gap:8px;}
+h2 .idx{font-family:'SF Mono',monospace;font-size:11px;color:var(--text-dim);
+  border:1px solid var(--line);border-radius:4px;padding:2px 6px;}
+h3{font-size:13px;color:#F2F6F5;margin:16px 0 8px 0;}
+p{font-size:13.5px;line-height:1.55;color:var(--text);margin:0 0 10px 0;}
+ul{margin:0 0 12px 0;padding-left:18px;}
+li{font-size:13.5px;line-height:1.55;margin-bottom:6px;}
+b{color:#F2F6F5;}
+table{width:100%;border-collapse:collapse;margin:10px 0 16px 0;font-size:12.8px;}
+th{background:var(--panel-2);color:var(--accent);text-align:left;padding:8px 10px;
+  border:1px solid var(--line);font-size:12px;}
+td{padding:8px 10px;border:1px solid var(--line);color:var(--text);vertical-align:top;}
+tr:nth-child(even) td{background:rgba(255,255,255,0.02);}
+.code{font-family:'SF Mono','Consolas',monospace;font-size:12.3px;line-height:1.6;
+  border-radius:8px;padding:12px 14px;margin:8px 0 14px 0;white-space:pre-wrap;
+  word-break:break-word;overflow-x:auto;}
+.code.dark{background:var(--mono-dark-bg);color:#B9F5D8;border:1px solid #24312F;}
+.code.light{background:var(--mono-light-bg);color:var(--mono-light-fg);border:1px solid #D8DAD1;}
+.code-label{font-size:11px;color:var(--text-dim);margin-bottom:4px;}
+.callout{border-left:3px solid var(--led-amber);background:rgba(232,163,61,.08);
+  padding:10px 12px;border-radius:6px;font-size:13px;margin:10px 0 14px 0;color:var(--text);}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;padding:3px 8px;border-radius:5px;margin-right:6px;}
+.badge.own{background:rgba(62,213,152,.15);color:var(--led-green);}
+.badge.other{background:rgba(232,163,61,.15);color:var(--led-amber);}
+.flow-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.flow-num{flex:0 0 22px;height:22px;border-radius:50%;background:var(--panel-2);
+  border:1px solid var(--accent);color:var(--accent);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;}
+.flow-text{font-size:13.3px;line-height:1.5;padding-top:1px;}
+.check-item{display:flex;gap:8px;align-items:flex-start;padding:8px 0;
+  border-bottom:1px dashed var(--line);font-size:13.3px;}
+.check-item:last-child{border-bottom:none;}
+.check-box{flex:0 0 16px;height:16px;border:1.5px solid var(--accent);border-radius:4px;margin-top:1px;}
+footer{text-align:center;font-size:11.5px;color:var(--text-dim);margin-top:18px;}
+</style>
+</head>
+<body>
+<div class="rack">
+  <div class="header">
+    <div class="eyebrow">CCNA 200-301 · Junior Network Engineer · Урок 2</div>
+    <h1>OSI, TCP/IP и Encapsulation</h1>
+    <div class="subtitle">Уровни, PDU, путь данных от приложения до кабеля</div>
+    <div class="ports" id="ports"></div>
+    <a href="lesson2.pdf" download style="display:inline-block;margin-top:12px;padding:7px 16px;background:var(--accent);color:#0E1416;border-radius:6px;font-size:12px;font-weight:700;text-decoration:none;">Скачать PDF</a>
+  </div>
+  <div class="tabs" id="tabs">
+<div class="tab active" data-tab="osi">OSI</div>
+<div class="tab" data-tab="tcpip">TCP/IP и PDU</div>
+<div class="tab" data-tab="encap">Инкапсуляция</div>
+<div class="tab" data-tab="lab">Лаба и ошибки</div>
+<div class="tab" data-tab="check">Глоссарий и ДЗ</div>
+  </div>
+<div class="panel active" id="panel-osi">
+
+<h2><span class="idx">01</span>Зачем нужна модель</h2>
+<p>OSI — не протокол и не программа, а единый язык и порядок мышления для описания и
+диагностики сети. Диагностика всегда идёт «снизу вверх»: если сломан кабель — выше уже
+ничего не поедет.</p>
+
+<h2><span class="idx">02</span>7 уровней OSI</h2>
+<p>Мнемоника: «Физик Кидает Сетевые Пакеты Всем Подряд Активно».</p>
+<table>
+  <tr><th>№</th><th>Уровень</th><th>Что делает</th><th>Примеры</th></tr>
+  <tr><td>7</td><td>Прикладной</td><td>Браузер, Telegram, почта</td><td>HTTP, DNS, FTP</td></tr>
+  <tr><td>6</td><td>Представления</td><td>Шифрование, сжатие, кодировка</td><td>SSL/TLS, JPEG</td></tr>
+  <tr><td>5</td><td>Сеансовый</td><td>Держит сеанс связи</td><td>NetBIOS, RPC</td></tr>
+  <tr><td>4</td><td>Транспортный</td><td>Сегменты, доставка</td><td>TCP, UDP</td></tr>
+  <tr><td>3</td><td>Сетевой</td><td>IP-адрес, маршрутизация</td><td>IP, ICMP</td></tr>
+  <tr><td>2</td><td>Канальный</td><td>MAC, коммутация, VLAN</td><td>Ethernet, MAC, ARP</td></tr>
+  <tr><td>1</td><td>Физический</td><td>Биты: сигналы, свет, радио</td><td>Кабель, оптика, Wi-Fi</td></tr>
+</table>
+
+</div>
+<div class="panel" id="panel-tcpip">
+
+<h2><span class="idx">03</span>Модель TCP/IP</h2>
+<p>Реальный интернет построен на TCP/IP: проще, всего 4 уровня. TCP/IP не отменяет OSI —
+это более компактная группировка тех же идей.</p>
+<table>
+  <tr><th>OSI</th><th>TCP/IP</th><th>Что делает</th></tr>
+  <tr><td>Прикладной, Представления, Сеансовый (7,6,5)</td><td>Application</td><td>Браузер, DNS, почта</td></tr>
+  <tr><td>Транспортный (4)</td><td>Transport</td><td>TCP/UDP — доставка между программами</td></tr>
+  <tr><td>Сетевой (3)</td><td>Internet</td><td>IP-адресация и маршрутизация</td></tr>
+  <tr><td>Канальный + Физический (2,1)</td><td>Network Access</td><td>Ethernet, MAC, кабель, Wi-Fi</td></tr>
+</table>
+<div class="callout">Не зубри OSI и TCP/IP отдельно. OSI — «увеличительное стекло» для
+диагностики, TCP/IP — рабочая схема поверх той же логики.</div>
+
+<h2><span class="idx">04</span>PDU на каждом уровне</h2>
+<table>
+  <tr><th>Уровень</th><th>PDU</th><th>Из чего</th><th>Что добавили</th></tr>
+  <tr><td>L7-L5</td><td>Data</td><td>Данные приложения</td><td>Ничего</td></tr>
+  <tr><td>L4</td><td>Segment/Datagram</td><td>Data + заголовок TCP/UDP</td><td>Порты</td></tr>
+  <tr><td>L3</td><td>Packet</td><td>Segment + заголовок IP</td><td>IP-адреса</td></tr>
+  <tr><td>L2</td><td>Frame</td><td>Packet + заголовок Ethernet</td><td>MAC-адреса</td></tr>
+  <tr><td>L1</td><td>Bits</td><td>Frame как 0 и 1</td><td>Сигналы/свет/радио</td></tr>
+</table>
+
+</div>
+<div class="panel" id="panel-encap">
+
+<h2><span class="idx">05</span>Шаг за шагом</h2>
+<table>
+  <tr><th>Шаг</th><th>Уровень</th><th>Что происходит</th></tr>
+  <tr><td>1</td><td>L7</td><td>Печатаешь «Привет!» в Telegram — Data</td></tr>
+  <tr><td>2</td><td>L4</td><td>Заголовок TCP: порты → Segment</td></tr>
+  <tr><td>3</td><td>L3</td><td>Заголовок IP: адреса → Packet</td></tr>
+  <tr><td>4</td><td>L2</td><td>Заголовок Ethernet: MAC → Frame</td></tr>
+  <tr><td>5</td><td>L1</td><td>Frame → биты → кабель</td></tr>
+</table>
+
+<div class="code-label">Путь данных через сеть:</div>
+<div class="code dark">[PC1] --(Frame: MAC1 -> MAC_router)--> [Router] --(Frame: MAC_router2 -> MAC2)--> [PC2]
+
+IP внутри Packet: IP1 -> IP2  (не меняется на всём пути)
+MAC меняется на каждом участке (hop-by-hop)
+
+L1: биты -> L2: Frame (MAC) -> L3: Packet (IP) -> L4: Segment (порт) -> L7: Data</div>
+
+<div class="callout">MAC меняется на каждом хопе, IP — нет (без NAT). Router не может принять
+решение, пока Packet не «развёрнут» из Frame.</div>
+
+<h2><span class="idx">06</span>Команды проверки</h2>
+<table>
+  <tr><th>Задача</th><th>Cisco IOS</th><th>Huawei VRP</th></tr>
+  <tr><td>Конфигурация</td><td>show running-config</td><td>display current-configuration</td></tr>
+  <tr><td>Интерфейсы</td><td>show ip interface brief</td><td>display ip interface brief</td></tr>
+  <tr><td>Маршруты</td><td>show ip route</td><td>display ip routing-table</td></tr>
+  <tr><td>Доступность</td><td>ping</td><td>ping</td></tr>
+  <tr><td>Путь пакета</td><td>traceroute</td><td>tracert</td></tr>
+</table>
+
+</div>
+<div class="panel" id="panel-lab">
+
+<h2><span class="idx">07</span>Практическая лабораторная</h2>
+<ul>
+  <li>В Packet Tracer включи Simulation Mode.</li>
+  <li>Отправь ping между двумя PC.</li>
+  <li>Разбери события ARP/ICMP пошагово.</li>
+  <li>Определи, где Ethernet frame, а где IP packet.</li>
+  <li>Свяжи события с уровнями OSI.</li>
+</ul>
+
+<h2><span class="idx">08</span>Частые ошибки новичков</h2>
+<table>
+  <tr><th>Ошибка</th><th>Почему неверно</th></tr>
+  <tr><td>Путают Frame и Packet</td><td>Frame — L2/MAC внутри сегмента, Packet — L3/IP между сегментами</td></tr>
+  <tr><td>Думают MAC не меняется</td><td>MAC меняется на каждом router, IP — нет</td></tr>
+  <tr><td>Сразу лезут в routing</td><td>Диагностика идёт снизу вверх: сначала L1/L2</td></tr>
+  <tr><td>Путают OSI и TCP/IP</td><td>TCP/IP — практическая группировка тех же уровней OSI</td></tr>
+</table>
+
+</div>
+<div class="panel" id="panel-check">
+
+<h2><span class="idx">09</span>Чек-лист перед сдачей темы</h2>
+<div class="check-item"><div class="check-box"></div>Знаю все 7 уровней OSI и 4 уровня TCP/IP.</div>
+<div class="check-item"><div class="check-box"></div>Знаю PDU каждого уровня (Data, Segment, Packet, Frame, Bits).</div>
+<div class="check-item"><div class="check-box"></div>Понимаю, что MAC меняется hop-by-hop, IP — нет.</div>
+<div class="check-item"><div class="check-box"></div>Не путаю Frame и Packet как синонимы.</div>
+<div class="check-item"><div class="check-box"></div>Умею объяснить инкапсуляцию на своём примере.</div>
+
+<h2 style="margin-top:18px"><span class="idx">10</span>Глоссарий</h2>
+<table>
+  <tr><th>Термин</th><th>Значение</th></tr>
+  <tr><td>PDU</td><td>Название порции данных на конкретном уровне</td></tr>
+  <tr><td>Segment</td><td>PDU уровня L4 (TCP)</td></tr>
+  <tr><td>Packet</td><td>PDU уровня L3 (IP)</td></tr>
+  <tr><td>Frame</td><td>PDU уровня L2 (Ethernet)</td></tr>
+  <tr><td>De-encapsulation</td><td>Снятие заголовков от L1 к L7 у получателя</td></tr>
+</table>
+
+<h2><span class="idx">11</span>Домашнее задание</h2>
+<ul>
+  <li>Перечитать CompTIA Network+ гл.1 (стр. 1-50), CCNA Vol.1 гл.1 (стр. 12-30).</li>
+  <li>Пересобрать лабораторную без подсказок.</li>
+  <li>Выписать 5 команд проверки и написать, что каждая доказывает.</li>
+  <li>Одним абзацем описать encapsulation/decapsulation от приложения до кабеля и обратно.</li>
+</ul>
+
+</div>
+
+  <footer>CCNA 200-301 · Junior Network Engineer · Урок 2</footer>
+</div>
+<script>
+const portsEl = document.getElementById('ports');
+for(let i=0;i<24;i++){
+  const p = document.createElement('div');
+  p.className = 'port';
+  if(Math.random() < 0.4) p.className += ' on';
+  else if(Math.random() < 0.15) p.className += ' amber';
+  portsEl.appendChild(p);
+}
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
